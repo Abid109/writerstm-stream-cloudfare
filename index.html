@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Writerstm Stream</title>
+    <meta name="description" content="Stream movies, TV series, anime, and public domain films with multi-server playback, external player support, and watchlist." />
+    <meta property="og:title" content="Writerstm Stream" />
+    <meta property="og:description" content="Stream movies, TV series, anime, and public domain films with multi-server playback, external player support, and watchlist." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      // Safe Storage shim for local file/content:// origins where window.localStorage throws SecurityError
+      (function() {
+        try {
+          if (!window.localStorage) throw new Error();
+          window.localStorage.setItem('__test__', '1');
+          window.localStorage.removeItem('__test__');
+        } catch (e) {
+          var mem = {};
+          var fakeStorage = {
+            getItem: function(k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+            setItem: function(k, v) { mem[k] = String(v); },
+            removeItem: function(k) { delete mem[k]; },
+            clear: function() { mem = {}; },
+            key: function(i) { return Object.keys(mem)[i] || null; },
+            get length() { return Object.keys(mem).length; }
+          };
+          try {
+            Object.defineProperty(window, 'localStorage', { value: fakeStorage, writable: false, configurable: true });
+          } catch (e2) {
+            window.localStorage = fakeStorage;
+          }
+        }
+      })();
+
+      // Global popup blocker for streaming iframe ad redirects
+      const originalWindowOpen = window.open;
+      window.open = function(url, windowName, windowFeatures) {
+        console.warn("Writerstm Security Shield blocked an unauthorized popup to:", url);
+        return null;
+      };
+
+      let isUserIntentionalClick = false;
+      window.addEventListener('mousedown', () => { isUserIntentionalClick = true; setTimeout(() => isUserIntentionalClick = false, 1500); });
+      window.addEventListener('keydown', () => { isUserIntentionalClick = true; setTimeout(() => isUserIntentionalClick = false, 1500); });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (!isUserIntentionalClick && document.activeElement && document.activeElement.tagName === 'IFRAME') {
+          e.preventDefault();
+          e.returnValue = 'Warning: A third-party stream attempted to redirect you.';
+          return e.returnValue;
+        }
+      });
+    </script>
+  </head>
+  <body class="bg-[rgb(var(--theme-bg))] text-[rgb(var(--theme-text))] min-h-screen antialiased selection:bg-red-600/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
